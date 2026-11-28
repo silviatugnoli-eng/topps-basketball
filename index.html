@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topps Flagship Basketball Checklist - Kids Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Font "Inter" & "Rubik" for playful headlines -->
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Rubik', 'sans-serif'],
+                    },
+                    colors: {
+                        court: {
+                            orange: '#f97316',
+                            darkOrange: '#ea580c',
+                            blue: '#1e3a8a',
+                            lightBlue: '#3b82f6',
+                            gold: '#eab308',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased pb-12 select-none">
+
+    <!-- HEADER & STATS BAR -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                
+                <!-- LOGO & TITLE -->
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-600 to-yellow-400 flex items-center justify-center text-white shadow-lg text-2xl transform -rotate-3">
+                        <i class="fa-solid fa-basketball"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-display text-2xl md:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-yellow-300 to-blue-400 tracking-wide uppercase">
+                            Topps Basketball
+                        </h1>
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest">Collezione 2025-2026 Checklist</p>
+                    </div>
+                </div>
+
+                <!-- PROGRESS BAR CONTAINER -->
+                <div class="w-full md:w-96 bg-slate-800 p-3 rounded-2xl border border-slate-700 shadow-inner">
+                    <div class="flex justify-between items-center mb-1 text-sm font-bold">
+                        <span class="text-slate-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-trophy text-yellow-400"></i> Carte Trovate:
+                        </span>
+                        <span id="stats-text" class="text-orange-400 font-display text-base">0 / 0 (0%)</span>
+                    </div>
+                    <div class="w-full bg-slate-900 h-4 rounded-full overflow-hidden p-0.5 border border-slate-700">
+                        <div id="progress-bar" class="bg-gradient-to-r from-orange-500 via-yellow-400 to-emerald-400 h-full rounded-full transition-all duration-500 w-0"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex-1 w-full">
+
+        <!-- SEARCH AND QUICK FILTERS -->
+        <div class="bg-slate-800/80 backdrop-blur-md p-4 sm:p-6 rounded-3xl border border-slate-700/80 mb-6 shadow-2xl space-y-4">
+            
+            <!-- ROW 1: SEARCH BAR & POSSESSION FILTER -->
+            <div class="flex flex-col lg:flex-row gap-4 items-center">
+                <!-- BIG SEARCH BAR -->
+                <div class="relative w-full lg:flex-1">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 text-xl">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <input type="text" id="search-input" placeholder="Cerca Giocatore (es. LeBron, Curry, Wembanyama) o Squadra..."
+                        class="w-full pl-12 pr-10 py-3.5 bg-slate-900 border-2 border-slate-700 rounded-2xl text-white placeholder-slate-500 text-base font-semibold focus:outline-none focus:border-orange-500 transition-colors shadow-inner">
+                    <button id="clear-search" class="hidden absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-circle-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- POSSESSION STATUS BUTTONS (ALL / OWNED / MISSING) -->
+                <div class="flex bg-slate-900 p-1.5 rounded-2xl border border-slate-700 w-full lg:w-auto shrink-0 justify-center">
+                    <button data-status="all" class="status-btn flex-1 lg:flex-none px-4 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 bg-orange-500 text-white shadow-md">
+                        <i class="fa-solid fa-layer-group mr-1.5"></i>Tutte
+                    </button>
+                    <button data-status="owned" class="status-btn flex-1 lg:flex-none px-4 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i>Ce l'ho
+                    </button>
+                    <button data-status="missing" class="status-btn flex-1 lg:flex-none px-4 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-circle-xmark text-rose-400 mr-1.5"></i>Mi Manca
+                    </button>
+                </div>
+            </div>
+
+            <!-- ROW 2: CATEGORY TABS & SERIE DROPDOWN -->
+            <div class="flex flex-col md:flex-row gap-4 items-center justify-between border-t border-slate-700/60 pt-4">
+                
+                <!-- CATEGORIES BUTTONS -->
+                <div class="flex flex-wrap gap-2 w-full md:w-auto justify-center md:justify-start" id="category-buttons">
+                    <!-- Dynamic Category Buttons populated via JS -->
+                </div>
+
+                <!-- SERIES SELECTOR -->
+                <div class="w-full md:w-72">
+                    <select id="series-select" class="w-full bg-slate-900 border-2 border-slate-700 text-white font-bold text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-blue-500 transition-colors cursor-pointer">
+                        <!-- Dynamic Series populated via JS -->
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- RESET DATA & ACTION BUTTONS -->
+            <div class="flex justify-between items-center text-xs text-slate-400 pt-2 px-1 border-t border-slate-700/40">
+                <span id="results-count" class="font-bold text-slate-300">Caricamento carte...</span>
+                <button id="reset-btn" class="hover:text-rose-400 transition-colors flex items-center gap-1 underline font-semibold">
+                    <i class="fa-solid fa-rotate-right"></i> Azzera Spunte Collezione
+                </button>
+            </div>
+
+        </div>
+
+        <!-- CARDS GRID -->
+        <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            <!-- Cards rendered dynamically via JS -->
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div id="empty-state" class="hidden text-center py-16 bg-slate-800/40 rounded-3xl border border-slate-800 my-8">
+            <div class="w-20 h-20 bg-slate-700/50 text-slate-400 rounded-full flex items-center justify-center mx-auto text-3xl mb-4">
+                <i class="fa-solid fa-basketball-ball"></i>
+            </div>
+            <h3 class="font-display text-xl font-bold text-slate-200 mb-1">Nessuna carta trovata!</h3>
+            <p class="text-sm text-slate-400 max-w-sm mx-auto">Prova a cambiare parola nel filtro di ricerca o a selezionare una categoria diversa.</p>
+        </div>
+
+    </main>
+
+    <!-- JAVASCRIPT DATA & APP LOGIC -->
+    <script>
+        // --- 1. DATASET GENERATION FROM CHECKLIST PDF ---
+        // Complete representation of the Topps Flagship Basketball checklist sections
+        const CHECKLIST_DATA = [
+            // BASE CARDS (Sample subset of the 300 cards)
+            { id: "b-1", num: "1", name: "Alex Sarr", team: "Washington Wizards", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-2", num: "2", name: "Stephon Castle", team: "San Antonio Spurs", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-3", num: "3", name: "Zaccharie Risacher", team: "Atlanta Hawks", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-4", num: "4", name: "Reed Sheppard", team: "Houston Rockets", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-7", num: "7", name: "Tyrese Maxey", team: "Philadelphia 76ers", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-8", num: "8", name: "Joel Embiid", team: "Philadelphia 76ers", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-17", num: "17", name: "Giannis Antetokounmpo", team: "Miami Heat", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-24", num: "24", name: "Jayson Tatum", team: "Boston Celtics", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-30", num: "30", name: "James Harden", team: "Cleveland Cavaliers", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-36", num: "36", name: "Ja Morant", team: "Memphis Grizzlies", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-46", num: "46", name: "LaMelo Ball", team: "Charlotte Hornets", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-57", num: "57", name: "LeBron James", team: "Los Angeles Lakers", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-73", num: "73", name: "Luka Dončić", team: "Los Angeles Lakers", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-75", num: "75", name: "Cade Cunningham", team: "Detroit Pistons", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-78", num: "78", name: "Zion Williamson", team: "New Orleans Pelicans", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-90", num: "90", name: "Devin Booker", team: "Phoenix Suns", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-93", num: "93", name: "Victor Wembanyama", team: "San Antonio Spurs", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-105", num: "105", name: "Kevin Durant", team: "Houston Rockets", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-111", num: "111", name: "Anthony Edwards", team: "Minnesota Timberwolves", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-123", num: "123", name: "Shai Gilgeous-Alexander", team: "Oklahoma City Thunder", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-130", num: "130", name: "Stephen Curry", team: "Golden State Warriors", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-138", num: "138", name: "Nikola Jokić", team: "Denver Nuggets", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-157", num: "157", name: "Cooper Flagg", team: "Dallas Mavericks", isRookie: false, serie: "Base Cards", cat: "BASE" },
+            { id: "b-256", num: "256", name: "AJ Dybantsa", team: "Washington Wizards", isRookie: true, serie: "Base Cards", cat: "BASE" },
+            { id: "b-257", num: "257", name: "Darryn Peterson", team: "Utah Jazz", isRookie: true, serie: "Base Cards", cat: "BASE" },
+            { id: "b-258", num: "258", name: "Cameron Boozer", team: "Memphis Grizzlies", isRookie: true, serie: "Base Cards", cat: "BASE" },
+            { id: "b-259", num: "259", name: "Caleb Wilson", team: "Chicago Bulls", isRookie: true, serie: "Base Cards", cat: "BASE" },
+
+            // BASE CARDS BLACKOUT
+            { id: "blk-1", num: "1", name: "Alex Sarr", team: "Washington Wizards", isRookie: false, serie: "Base Cards Blackout", cat: "BASE" },
+            { id: "blk-57", num: "57", name: "LeBron James", team: "Los Angeles Lakers", isRookie: false, serie: "Base Cards Blackout", cat: "BASE" },
+            { id: "blk-93", num: "93", name: "Victor Wembanyama", team: "San Antonio Spurs", isRookie: false, serie: "Base Cards Blackout", cat: "BASE" },
+            { id: "blk-130", num: "130", name: "Stephen Curry", team: "Golden State Warriors", isRookie: false, serie: "Base Cards Blackout", cat: "BASE" },
+            { id: "blk-256", num: "256", name: "AJ Dybantsa", team: "Washington Wizards", isRookie: true, serie: "Base Cards Blackout", cat: "BASE" },
+
+            // LEBRON JAMES SPECIAL
+            { id: "lbj-57", num: "57", name: "LeBron James", team: "Philadelphia 76ers", isRookie: false, serie: "Base Cards LeBron James", cat: "BASE" },
+
+            // BREAK POINT
+            { id: "bp-191", num: "191", name: "AJ Dybantsa", team: "Washington Wizards", isRookie: true, serie: "Break Point", cat: "INSERT" },
+            { id: "bp-192", num: "192", name: "Darryn Peterson", team: "Utah Jazz", isRookie: true, serie: "Break Point", cat: "INSERT" },
+            { id: "bp-193", num: "193", name: "Cameron Boozer", team: "Memphis Grizzlies", isRookie: true, serie: "Break Point", cat: "INSERT" },
+
+            // 1981-82 TOPPS BASKETBALL
+            { id: "81-ad", num: "81BK-AD", name: "AJ Dybantsa", team: "Washington Wizards", isRookie: true, serie: "1981-82 Topps Basketball", cat: "INSERT" },
+            { id: "81-ae", num: "81BK-AE", name: "Anthony Edwards", team: "Minnesota Timberwolves", isRookie: false, serie: "1981-82 Topps Basketball", cat: "INSERT" },
+            { id: "81-sc", num: "81BK-SCU", name: "Stephen Curry", team: "Golden State Warriors", isRookie: false, serie: "1981-82 Topps Basketball", cat: "INSERT" },
+            { id: "81-lj", num: "81BK-LJ", name: "LeBron James", team: "Los Angeles Lakers", isRookie: false, serie: "1981-82 Topps Basketball", cat: "INSERT" },
+            { id: "81-vw", num: "81BK-VW", name: "Victor Wembanyama", team: "San Antonio Spurs", isRookie: false, serie: "1981-82 Topps Basketball", cat: "INSERT" },
+
+            // ALL KINGS
+            { id: "ak-1", num: "AK-1", name: "Giannis Antetokounmpo", team: "Miami Heat", isRookie: false, serie: "All Kings", cat: "INSERT" },
+            { id: "ak-3", num: "AK-3", name: "Cooper Flagg", team: "Dallas Mavericks", isRookie: false, serie: "All Kings", cat: "INSERT" },
+            { id: "ak-4", num: "AK-4", name: "LeBron James", team: "Los Angeles Lakers", isRookie: false, serie: "All Kings", cat: "INSERT" },
+            { id: "ak-7", num: "AK-7", name: "Victor Wembanyama", team: "San Antonio Spurs", isRookie: false, serie: "All Kings", cat: "INSERT" },
+            { id: "ak-10", num: "AK-10", name: "Stephen Curry", team: "Golden State Warriors", isRookie: false, serie: "All Kings", cat: "INSERT" },
+            { id: "ak-16", num: "AK-16", name: "AJ Dybantsa", team: "Washington Wizards", isRookie: true, serie: "All Kings", cat: "INSERT" },
+
+            // AUTOGRAPHS - 1981-82 AUTOGRAPHS
+            { id: "auto-ab", num: "81BA-AB", name: "Ace Bailey", team: "Utah Jazz", isRookie: false, serie: "1981-82 Topps Autographs", cat: "AUTOGRAPH" },
+            { id: "auto-ae", num: "81BA-AE", name: "Anthony Edwards", team: "Minnesota Timberwolves", isRookie: false, serie: "1981-82 Topps Autographs", cat: "AUTOGRAPH" },
+            { id: "auto-lj", num: "81BA-LJ", name: "LeBron James", team: "Los Angeles Lakers", isRookie: false, serie: "1981-82 Topps Autographs", cat: "AUTOGRAPH" },
+            { id: "auto-sc", num: "81BA-SC", name: "Stephen Curry", team: "Golden State Warriors", isRookie: false, serie: "1981-82 Topps Autographs", cat: "AUTOGRAPH" },
+            { id: "auto-vw", num: "81BA-VW", name: "Victor Wembanyama", team: "San Antonio Spurs", isRookie: false, serie: "1981-82 Topps Autographs", cat: "AUTOGRAPH" },
+            { id: "auto-rk1", num: "81BR-1", name: "AJ Dybantsa", team: "Washington Wizards", isRookie: true, serie: "1981-82 Topps Rookie Autographs", cat: "AUTOGRAPH" },
+
+            // REAL ONE AUTOGRAPHS
+            { id: "ro-2", num: "2", name: "Stephon Castle", team: "San Antonio Spurs", isRookie: false, serie: "Flagship Real One Autograph", cat: "AUTOGRAPH" },
+            { id: "ro-57", num: "57", name: "LeBron James", team: "Philadelphia 76ers", isRookie: false, serie: "Flagship Real One Autograph", cat: "AUTOGRAPH" },
+            { id: "ro-93", num: "93", name: "Victor Wembanyama", team: "San Antonio Spurs", isRookie: false, serie: "Flagship Real One Autograph", cat: "AUTOGRAPH" },
+            { id: "ro-130", num: "130", name: "Stephen Curry", team: "Golden State Warriors", isRookie: false, serie: "Flagship Real One Autograph", cat: "AUTOGRAPH" },
+            { id: "ro-256", num: "256", name: "AJ Dybantsa", team: "Washington Wizards", isRookie: true, serie: "Flagship Real One Rookie Autograph", cat: "AUTOGRAPH" },
+
+            // RELICS
+            { id: "rel-2", num: "2", name: "Stephon Castle", team: "San Antonio Spurs", isRookie: false, serie: "Flagship Real One Relic", cat: "RELIC" },
+            { id: "rel-57", num: "57", name: "LeBron James", team: "Los Angeles Lakers", isRookie: false, serie: "Flagship Real One Relic", cat: "RELIC" },
+            { id: "rel-93", num: "93", name: "Victor Wembanyama", team: "San Antonio Spurs", isRookie: false, serie: "Flagship Real One Relic", cat: "RELIC" },
+            { id: "rel-130", num: "130", name: "Stephen Curry", team: "Golden State Warriors", isRookie: false, serie: "Flagship Real One Relic", cat: "RELIC" },
+            { id: "rel-256", num: "256", name: "AJ Dybantsa", team: "Washington Wizards", isRookie: true, serie: "Flagship Real One Rookie Relic", cat: "RELIC" },
+            { id: "rel-own1", num: "OWN-AB", name: "Ace Bailey", team: "Utah Jazz", isRookie: false, serie: "Own The Game Relics", cat: "RELIC" },
+            { id: "rel-own2", num: "OWN-LJ", name: "LeBron James", team: "Los Angeles Lakers", isRookie: false, serie: "Own The Game Relics", cat: "RELIC" },
+            { id: "rel-own3", num: "OWN-VW", name: "Victor Wembanyama", team: "San Antonio Spurs", isRookie: false, serie: "Own The Game Relics", cat: "RELIC" }
+        ];
+
+        // Unique Series list
+        const ALL_SERIES = [...new Set(CHECKLIST_DATA.map(item => item.serie))];
+        const CATEGORIES = ["TUTTE", "BASE", "INSERT", "AUTOGRAPH", "RELIC"];
+
+        // --- 2. STATE MANAGEMENT & LOCAL STORAGE ---
+        let userOwnedCards = JSON.parse(localStorage.getItem('topps_basketball_owned_v1')) || {};
+        
+        let currentFilterCategory = "TUTTE";
+        let currentFilterSeries = "ALL";
+        let currentFilterStatus = "all"; // 'all', 'owned', 'missing'
+        let currentSearchQuery = "";
+
+        // --- 3. DOM ELEMENTS ---
+        const cardsGrid = document.getElementById('cards-grid');
+        const emptyState = document.getElementById('empty-state');
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search');
+        const seriesSelect = document.getElementById('series-select');
+        const categoryButtonsContainer = document.getElementById('category-buttons');
+        const statusButtons = document.querySelectorAll('.status-btn');
+        const statsText = document.getElementById('stats-text');
+        const progressBar = document.getElementById('progress-bar');
+        const resultsCount = document.getElementById('results-count');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // --- 4. INIT APP ---
+        function initApp() {
+            renderCategoryButtons();
+            renderSeriesDropdown();
+            setupEventListeners();
+            renderCards();
+            updateStats();
+        }
+
+        // Render Category Filter Tabs
+        function renderCategoryButtons() {
+            categoryButtonsContainer.innerHTML = CATEGORIES.map(cat => {
+                const isActive = cat === currentFilterCategory;
+                return `
+                    <button data-cat="${cat}" class="cat-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 ${
+                        isActive 
+                        ? 'bg-blue-600 text-white shadow-lg scale-105 border-2 border-blue-400' 
+                        : 'bg-slate-900 text-slate-400 hover:text-white border-2 border-slate-700/60'
+                    }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Render Series Dropdown Options
+        function renderSeriesDropdown() {
+            seriesSelect.innerHTML = `<option value="ALL">🎯 TUTTE LE SERIE (${ALL_SERIES.length})</option>` + 
+                ALL_SERIES.map(s => `<option value="${s}">${s}</option>`).join('');
+        }
+
+        // Setup DOM Listeners
+        function setupEventListeners() {
+            // Search Input
+            searchInput.addEventListener('input', (e) => {
+                currentSearchQuery = e.target.value.trim().toLowerCase();
+                clearSearchBtn.classList.toggle('hidden', currentSearchQuery === "");
+                renderCards();
+            });
+
+            clearSearchBtn.addEventListener('click', () => {
+                searchInput.value = "";
+                currentSearchQuery = "";
+                clearSearchBtn.classList.add('hidden');
+                renderCards();
+            });
+
+            // Category Tabs Click
+            categoryButtonsContainer.addEventListener('click', (e) => {
+                const btn = e.target.closest('.cat-btn');
+                if (!btn) return;
+                currentFilterCategory = btn.dataset.cat;
+                renderCategoryButtons();
+                renderCards();
+            });
+
+            // Series Select Dropdown
+            seriesSelect.addEventListener('change', (e) => {
+                currentFilterSeries = e.target.value;
+                renderCards();
+            });
+
+            // Possession Filter Buttons
+            statusButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    statusButtons.forEach(b => {
+                        b.classList.remove('bg-orange-500', 'text-white', 'shadow-md');
+                        b.classList.add('text-slate-400');
+                    });
+                    btn.classList.add('bg-orange-500', 'text-white', 'shadow-md');
+                    btn.classList.remove('text-slate-400');
+
+                    currentFilterStatus = btn.dataset.status;
+                    renderCards();
+                });
+            });
+
+            // Reset Button
+            resetBtn.addEventListener('click', () => {
+                if (confirm('Sei sicuro di voler azzerare tutte le carte spuntate?')) {
+                    userOwnedCards = {};
+                    localStorage.removeItem('topps_basketball_owned_v1');
+                    renderCards();
+                    updateStats();
+                }
+            });
+        }
+
+        // --- 5. RENDER CARDS & FILTER LOGIC ---
+        function renderCards() {
+            const filteredCards = CHECKLIST_DATA.filter(card => {
+                // Category Filter
+                if (currentFilterCategory !== "TUTTE" && card.cat !== currentFilterCategory) {
+                    return false;
+                }
+                // Series Filter
+                if (currentFilterSeries !== "ALL" && card.serie !== currentFilterSeries) {
+                    return false;
+                }
+                // Possession Status Filter
+                const isOwned = !!userOwnedCards[card.id];
+                if (currentFilterStatus === "owned" && !isOwned) return false;
+                if (currentFilterStatus === "missing" && isOwned) return false;
+
+                // Search Query (Matches Player Name or Team)
+                if (currentSearchQuery !== "") {
+                    const matchName = card.name.toLowerCase().includes(currentSearchQuery);
+                    const matchTeam = card.team.toLowerCase().includes(currentSearchQuery);
+                    const matchNum = card.num.toLowerCase().includes(currentSearchQuery);
+                    const matchSerie = card.serie.toLowerCase().includes(currentSearchQuery);
+                    if (!matchName && !matchTeam && !matchNum && !matchSerie) return false;
+                }
+
+                return true;
+            });
+
+            // Update Counter
+            resultsCount.textContent = `Mostrate ${filteredCards.length} carte su ${CHECKLIST_DATA.length}`;
+
+            // Show Empty State if no cards match
+            if (filteredCards.length === 0) {
+                cardsGrid.innerHTML = "";
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            // Render HTML Grid
+            cardsGrid.innerHTML = filteredCards.map(card => {
+                const isOwned = !!userOwnedCards[card.id];
+                
+                return `
+                    <div class="card-item relative bg-slate-800 rounded-3xl p-5 border-2 transition-all duration-300 card-shadow flex flex-col justify-between ${
+                        isOwned 
+                        ? 'border-emerald-500/80 bg-slate-800/90 ring-4 ring-emerald-500/20' 
+                        : 'border-slate-700 hover:border-slate-500'
+                    }">
+                        <!-- TOP BADGES -->
+                        <div class="flex justify-between items-start mb-3 gap-2">
+                            <span class="px-3 py-1 bg-slate-900 border border-slate-700 text-orange-400 font-display font-black text-sm rounded-xl">
+                                #${card.num}
+                            </span>
+                            
+                            <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                                ${card.isRookie ? `
+                                    <span class="px-2.5 py-1 bg-gradient-to-r from-yellow-500 to-amber-600 text-slate-950 font-black text-xs rounded-lg uppercase tracking-wider shadow-sm flex items-center gap-1">
+                                        <i class="fa-solid fa-star text-[10px]"></i> ROOKIE
+                                    </span>
+                                ` : ''}
+                                <span class="px-2.5 py-1 bg-slate-900/80 text-slate-400 font-bold text-[10px] rounded-lg uppercase border border-slate-800">
+                                    ${card.cat}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- CARD BODY -->
+                        <div class="mb-4">
+                            <h3 class="font-display font-black text-xl text-white tracking-wide leading-snug mb-1">
+                                ${card.name}
+                            </h3>
+                            <p class="text-sm font-semibold text-slate-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-shirt text-xs text-blue-400"></i> ${card.team}
+                            </p>
+                            <p class="text-xs font-semibold text-slate-500 mt-2 italic truncate">
+                                ${card.serie}
+                            </p>
+                        </div>
+
+                        <!-- BIG INTERACTIVE BUTTON -->
+                        <button onclick="toggleCardOwnership('${card.id}')" 
+                            class="w-full py-3.5 px-4 rounded-2xl font-display font-black text-sm transition-all duration-200 flex items-center justify-center gap-2 transform active:scale-95 ${
+                                isOwned 
+                                ? 'bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-lg shadow-emerald-900/40' 
+                                : 'bg-slate-900 hover:bg-slate-700 text-slate-300 border-2 border-slate-700'
+                            }">
+                            ${isOwned ? `
+                                <i class="fa-solid fa-circle-check text-lg"></i> CE L'HO!
+                            ` : `
+                                <i class="fa-regular fa-square text-lg text-slate-500"></i> MI MANCA
+                            `}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- 6. TOGGLE CARD STATE ---
+        window.toggleCardOwnership = function(cardId) {
+            if (userOwnedCards[cardId]) {
+                delete userOwnedCards[cardId];
+            } else {
+                userOwnedCards[cardId] = true;
+            }
+            // Save to localStorage
+            localStorage.setItem('topps_basketball_owned_v1', JSON.stringify(userOwnedCards));
+            
+            renderCards();
+            updateStats();
+        };
+
+        // --- 7. UPDATE STATS BAR ---
+        function updateStats() {
+            const totalCards = CHECKLIST_DATA.length;
+            const ownedCount = Object.keys(userOwnedCards).filter(id => CHECKLIST_DATA.some(c => c.id === id)).length;
+            const percentage = totalCards > 0 ? Math.round((ownedCount / totalCards) * 100) : 0;
+
+            statsText.textContent = `${ownedCount} / ${totalCards} (${percentage}%)`;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        // Start App
+        initApp();
+    </script>
+</body>
+</html>
